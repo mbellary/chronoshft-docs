@@ -105,6 +105,15 @@ nav:
               - Configuration and state changes: flow-control/nexus-rate/06-configuration-and-state-changes.md
   - "Concurrency & Communication":
       - Overview: concurrency-and-communication/index.md
+      - nexus-queue:
+          - Overview: concurrency-and-communication/nexus-queue/README.md
+          - Specifications:
+              - Construction and capacity: concurrency-and-communication/nexus-queue/01-construction-and-capacity.md
+              - Single-producer single-consumer handoff: concurrency-and-communication/nexus-queue/02-spsc-handoff.md
+              - Multi-producer single-consumer handoff: concurrency-and-communication/nexus-queue/03-mpsc-handoff.md
+              - Single-producer multi-consumer handoff: concurrency-and-communication/nexus-queue/04-spmc-handoff.md
+              - Push and pop outcomes: concurrency-and-communication/nexus-queue/05-push-and-pop-outcomes.md
+              - Endpoint lifecycle and cleanup: concurrency-and-communication/nexus-queue/06-endpoint-lifecycle-and-cleanup.md
   - "FIX Protocol":
       - Overview: fix-protocol/index.md
   - "Platform":
