@@ -165,11 +165,11 @@ A borrow guard is a temporary handle returned by `borrow()` or `borrow_mut()`. E
 
 | ID | Capability | Contract summary |
 | --- | --- | --- |
-| SLAB-01 | Fixed capacity and reservation | A positive capacity fixes the slot count. Fallible allocation returns the original input when full. An unused claim returns its slot. |
-| SLAB-02 | Chunk growth and reservation | Allocate from an available chunk or add one. Earlier occupied slots retain their addresses. |
-| SLAB-03 | Handle lifecycle and pinning | Typed and byte handles are move-only. Return each to the issuing slab. `take` moves a value out. Pinned values require in-place cleanup. |
-| SLAB-04 | Byte storage | Each typed value must meet the slot's size and alignment bounds. Typed release drops the value. Raw byte APIs require the caller to manage typed cleanup when applicable. |
-| SLAB-05 | Reference-counted ownership | Each clone adds one reference. Each explicit release removes one. The last release drops the value, and a second active borrow panics. |
+| SLAB-01 | [Fixed capacity and reservation](01-fixed-capacity-and-reservation.md) | A positive capacity fixes the slot count. Fallible allocation returns the original input when full. An unused claim returns its slot. |
+| SLAB-02 | [Chunk growth and reservation](02-chunk-growth-and-reservation.md) | Allocate from an available chunk or add one. Earlier occupied slots retain their addresses. |
+| SLAB-03 | [Handle lifecycle and pinning](03-handle-lifecycle-and-pinning.md) | Typed and byte handles are move-only. Return each to the issuing slab. `take` moves a value out. Pinned values require in-place cleanup. |
+| SLAB-04 | [Byte storage](04-byte-storage.md) | Each typed value must meet the slot's size and alignment bounds. Typed release drops the value. Raw byte APIs require the caller to manage typed cleanup when applicable. |
+| SLAB-05 | [Reference-counted ownership](05-reference-counted-ownership.md) | Each clone adds one reference. Each explicit release removes one. The last release drops the value, and a second active borrow panics. |
 
 ## 7. Use cases
 

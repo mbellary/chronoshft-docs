@@ -76,8 +76,22 @@ nav:
       - Overview: storage-and-allocation/index.md
       - nexus-slab:
           - Overview: storage-and-allocation/nexus-slab/README.md
+          - Specifications:
+              - Fixed capacity and reservation: storage-and-allocation/nexus-slab/01-fixed-capacity-and-reservation.md
+              - Chunk growth and reservation: storage-and-allocation/nexus-slab/02-chunk-growth-and-reservation.md
+              - Handle lifecycle and pinning: storage-and-allocation/nexus-slab/03-handle-lifecycle-and-pinning.md
+              - Byte storage: storage-and-allocation/nexus-slab/04-byte-storage.md
+              - Reference-counted ownership: storage-and-allocation/nexus-slab/05-reference-counted-ownership.md
   - "Collections":
       - Overview: collections/index.md
+      - nexus-collections:
+          - Overview: collections/nexus-collections/README.md
+          - Specifications:
+              - Slab-backed ownership and capacity: collections/nexus-collections/01-slab-ownership-and-capacity.md
+              - List membership and traversal: collections/nexus-collections/02-list-membership-and-traversal.md
+              - Heap priority and handle removal: collections/nexus-collections/03-heap-priority-and-removal.md
+              - Ordered map operations: collections/nexus-collections/04-ordered-map-operations.md
+              - Comparator ordering: collections/nexus-collections/05-comparator-ordering.md
   - "Flow Control":
       - Overview: flow-control/index.md
   - "Concurrency & Communication":
