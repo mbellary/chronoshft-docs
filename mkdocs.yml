@@ -122,6 +122,14 @@ nav:
               - Timed receive: concurrency-and-communication/nexus-channel/03-timed-receive.md
               - Waiting and wakeup: concurrency-and-communication/nexus-channel/04-waiting-and-wakeup.md
               - Endpoint shutdown and cleanup: concurrency-and-communication/nexus-channel/05-endpoint-shutdown-and-cleanup.md
+      - nexus-slot:
+          - Overview: concurrency-and-communication/nexus-slot/README.md
+          - Specifications:
+              - Construction and payload eligibility: concurrency-and-communication/nexus-slot/01-construction-and-payload-eligibility.md
+              - Publication and overwrite: concurrency-and-communication/nexus-slot/02-publication-and-overwrite.md
+              - Reader topology and consumption: concurrency-and-communication/nexus-slot/03-reader-topology-and-consumption.md
+              - Update checks and version tracking: concurrency-and-communication/nexus-slot/04-update-checks-and-version-tracking.md
+              - Endpoint lifecycle: concurrency-and-communication/nexus-slot/05-endpoint-lifecycle.md
   - "FIX Protocol":
       - Overview: fix-protocol/index.md
   - "Platform":
