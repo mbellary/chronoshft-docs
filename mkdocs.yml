@@ -74,6 +74,8 @@ nav:
           - Optional interoperability: types-and-encoding/nexus-id/06-optional-interoperability.md
   - "Storage & Allocation":
       - Overview: storage-and-allocation/index.md
+      - nexus-slab:
+          - Overview: storage-and-allocation/nexus-slab/README.md
   - "Collections":
       - Overview: collections/index.md
   - "Flow Control":

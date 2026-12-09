@@ -7,6 +7,7 @@ version: 0.1.0
 satisfies:
   - src/snowflake.rs
 verified_by:
+  - src/snowflake.rs (unit tests)
   - tests/lifecycle.rs
 ---
 
@@ -14,11 +15,41 @@ verified_by:
 
 **A Snowflake generator gives each event a number made from a caller-supplied tick, a worker number, and a counter for that tick.**
 
-## Layer A — Language-agnostic contract
+## Layer A: Language-agnostic contract
+
+**The contract defines the values and observable behavior required of an implementation.**
+
+### 1. Purpose & scope
 
 **A Snowflake generator gives each event a number made from a caller-supplied tick, a worker number, and a counter for that tick.**
 
-Let W be the integer width, T the tick width, K the worker width, and S the sequence width. Require T ≥ 1, S ≥ 1, K ≥ 0, and T + K + S ≤ W. The supported widths are 32 and 64. Each field of width n holds values from 0 through 2ⁿ − 1. A zero-width worker field permits worker 0 only.
+### 2. Domain model & invariants
+
+**Every operation uses the same value model and representation limits.**
+
+#### 2.1 Definitions
+
+**These terms identify the inputs, stored values, and outputs.**
+
+- **Tick.** A caller-supplied, nondecreasing integer such as elapsed milliseconds.
+- **Worker.** An integer that distinguishes generators sharing an ID space.
+- **Sequence.** A counter that distinguishes IDs from the same worker in one tick.
+- **Layout.** W is the backing integer width. T, K, and S are the tick, worker, and sequence widths. Bit 0 is the least significant bit.
+
+#### 2.2 Invariants
+
+**These constraints determine which values and layouts the contract supports.**
+
+| Req ID | Condition | Invariant |
+| --- | --- | --- |
+| SF-L01 | Backing width | W is 32 or 64. |
+| SF-L02 | Field widths | T ≥ 1, K ≥ 0, S ≥ 1, and T + K + S ≤ W. |
+| SF-L03 | Field placement | Sequence starts at bit 0, worker at S, and tick at K + S. Unused upper bits in a generated value are zero. |
+| SF-L04 | Field range | A field of width n admits 0 through 2ⁿ − 1. K = 0 therefore admits worker 0 only. |
+
+### 3. Operations & state transitions
+
+**Construction checks the worker, and each generation call either advances the per-tick counter or returns a capacity error.**
 
 | Rule | Input and output |
 | --- | --- |
@@ -30,17 +61,40 @@ Let W be the integer width, T the tick width, K the worker width, and S the sequ
 
 The caller supplies nondecreasing ticks and coordinates worker numbers, including across restarts. The equality check in SF-03 also resets on decreasing ticks, which can reissue an earlier ID. After exhaustion, stop polling with the same tick. The stored counter is an unsigned 64-bit integer and unbounded retries can reach arithmetic overflow. Signed numeric ordering changes when the sign bit becomes set.
 
-### Acceptance criteria
+### 4. Acceptance criteria (Gherkin)
 
-**Check tick rollover, both failure paths, and the signed boundary.**
+**Each scenario links its expected result to the rules it exercises.**
 
-| Given | When | Then |
-| --- | --- | --- |
-| W=32, T=4, K=2, S=1, worker=2 | Generate at ticks 3, 3, 3, 4 | Return 28, 29, exhaustion with maximum sequence 1, then 36. |
-| The same layout | Construct worker 4 or supply tick 16 to a valid generator | Return worker maximum 3 or tick maximum 15 respectively. |
-| Signed W=32, T=30, K=0, S=2 | Generate the first ID at tick 2²⁹ | Return the bit pattern 0x80000000 as the minimum signed 32-bit integer. |
+```gherkin
+Feature: Snowflake generation
 
-## Layer B — Rust binding
+  Scenario: Exhaust a tick and resume on the next tick (SF-03, SF-04, SF-05)
+    Given a 32-bit layout with widths 4, 2, and 1 and worker 2
+    When the generator receives ticks 3, 3, 3, and 4
+    Then the results are 28, 29, exhaustion at tick 3 with maximum sequence 1, and 36
+
+  Scenario: Reject an oversized worker (SF-01)
+    Given a 32-bit layout with two worker bits
+    When checked construction receives worker 4
+    Then construction returns worker 4 and maximum worker 3
+
+  Scenario: Reject an oversized tick without changing state (SF-02)
+    Given a 32-bit layout with four tick bits and last tick 3
+    When generation receives tick 16
+    Then generation returns tick 16 and maximum tick 15
+    And the last tick and sequence retain their previous values
+
+  Scenario: Interpret the signed boundary (SF-05)
+    Given a signed 32-bit layout with widths 30, 0, and 2
+    When the first tick is 536870912
+    Then the bit pattern is 0x80000000 and the signed result is -2147483648
+```
+
+## Layer B: Rust target binding
+
+**The Rust binding specifies the public API, resource guarantees, and phase of enforcement.**
+
+### 1. Public signatures & attributes
 
 **Use a const-generic layout and give each generator one mutable owner.**
 
@@ -48,6 +102,21 @@ The caller supplies nondecreasing ticks and coordinates worker numbers, includin
 - **Construction.** `try_new(worker: u64) -> Result<Self, WorkerIdError>` forces compile-time layout checking when instantiated. `new(worker: u64) -> Self` panics on a bad worker. `WorkerIdError` carries `worker` and `max`.
 - **Generation.** `next(&mut self, tick: u64) -> Result<T, SnowflakeError>` returns `TimestampOverflow { tick, max }` or `Exhausted(SequenceExhausted { tick, max_sequence })`. Error fields are `u64`. The unsigned aliases also expose `next_id` and `next_mixed` with the same input and errors and typed results.
 - **Inspection.** `worker()`, `sequence()`, and `last_tick()` return `u64`. The associated constants are `WORKER_MAX`, `SEQUENCE_MAX`, and `TIMESTAMP_MAX`. `unpack(id: T) -> (u64, u64, u64)` converts with `IdInt::to_raw`, shifts for the tick, then shifts and masks for the worker and masks for the sequence. Negative `i32` values sign-extend during the cast, so the tick from this method can include those extra high bits. Use the unsigned typed wrapper for width-limited extraction.
-- **Raw mixing.** `mixed(&mut self, tick: u64) -> Result<T, SnowflakeError>` calls `next` and multiplies the cast result by the 64-bit multiplier in the packed-ID specification, modulo 2⁶⁴, before casting back to T. For 32-bit typed mixing use `next_mixed`, which uses the 32-bit multiplier.
-- **Memory and performance.** Generator state consists of three `u64` fields plus a zero-sized type marker. Layout constants require no per-instance storage. Generation is O(1), runs without heap allocation or clock reads, and is available with default features disabled. Rust does not promise a stable field layout for the generator.
+- **Raw mixing.** `mixed(&mut self, tick: u64) -> Result<T, SnowflakeError>` calls `next` and multiplies the cast result by the 64-bit multiplier in [the packed-ID specification](02-packed-ids-and-lookup-keys.md), modulo 2⁶⁴, before casting back to T. For 32-bit typed mixing use `next_mixed`, which uses the 32-bit multiplier.
 
+### 2. Memory & performance guarantees
+
+**The generator stores three 64-bit words of state and performs bounded work per ID.**
+
+The state fields hold the shifted worker, last tick, and sequence. Widths are compile-time constants and the type marker is zero-sized. The Rust type has no stable external field layout. Generation uses O(1) integer operations, without heap allocation, clock reads, or locking, and works with default features disabled.
+
+### 3. Compile-time vs. runtime boundary
+
+**The enforcement phase determines whether an invalid input is rejected by Rust, by the API, or by the caller.**
+
+| Req ID | Condition | Enforcement phase | Mechanism |
+| --- | --- | --- | --- |
+| SF-L01, SF-L02 | Select backing type and widths | Compile time | Sealed `IdInt` selects the four primitives. The constructor evaluates a const assertion for the widths. |
+| SF-01 | Worker exceeds its field | Runtime | `try_new` returns `WorkerIdError`. `new` panics. |
+| SF-02, SF-04 | Tick is oversized or its sequence is exhausted | Runtime | `next` returns the corresponding `SnowflakeError` variant. |
+| SF-03 | Tick goes backward or a worker is reused | Caller | Coordinate ticks and worker assignment across processes and restarts. |
