@@ -114,6 +114,14 @@ nav:
               - Single-producer multi-consumer handoff: concurrency-and-communication/nexus-queue/04-spmc-handoff.md
               - Push and pop outcomes: concurrency-and-communication/nexus-queue/05-push-and-pop-outcomes.md
               - Endpoint lifecycle and cleanup: concurrency-and-communication/nexus-queue/06-endpoint-lifecycle-and-cleanup.md
+      - nexus-channel:
+          - Overview: concurrency-and-communication/nexus-channel/README.md
+          - Specifications:
+              - Construction and capacity: concurrency-and-communication/nexus-channel/01-construction-and-capacity.md
+              - Send and receive: concurrency-and-communication/nexus-channel/02-send-and-receive.md
+              - Timed receive: concurrency-and-communication/nexus-channel/03-timed-receive.md
+              - Waiting and wakeup: concurrency-and-communication/nexus-channel/04-waiting-and-wakeup.md
+              - Endpoint shutdown and cleanup: concurrency-and-communication/nexus-channel/05-endpoint-shutdown-and-cleanup.md
   - "FIX Protocol":
       - Overview: fix-protocol/index.md
   - "Platform":
