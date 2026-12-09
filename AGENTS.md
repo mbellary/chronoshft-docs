@@ -33,7 +33,7 @@ Write all crate overview documentation using these rules:
 Write all crate specifications using these rules:
 
 1. **Specifications:** : The Specifications sections under the sub-category provides the specification documentation for the crate. example, nexus-bits crate has "Bit math and layout validation" specification documention.
-2. For creating the specification documentation, you must read `guides/sample-specification-template.md` when writing the specifications.
+2. For creating the specification documentation, you must read `guides/specification-template.md` when writing the specifications.
 
 # Create Documentation Example
 
