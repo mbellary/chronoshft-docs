@@ -94,6 +94,15 @@ nav:
               - Comparator ordering: collections/nexus-collections/05-comparator-ordering.md
   - "Flow Control":
       - Overview: flow-control/index.md
+      - nexus-rate:
+          - Overview: flow-control/nexus-rate/README.md
+          - Specifications:
+              - Weighted admission and time: flow-control/nexus-rate/01-weighted-admission-and-time.md
+              - GCRA scheduling: flow-control/nexus-rate/02-gcra-scheduling.md
+              - Token accumulation and spending: flow-control/nexus-rate/03-token-accumulation-and-spending.md
+              - Bucketed window accounting: flow-control/nexus-rate/04-bucketed-window-accounting.md
+              - Shared atomic admission: flow-control/nexus-rate/05-shared-atomic-admission.md
+              - Configuration and state changes: flow-control/nexus-rate/06-configuration-and-state-changes.md
   - "Concurrency & Communication":
       - Overview: concurrency-and-communication/index.md
   - "FIX Protocol":
