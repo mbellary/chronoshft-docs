@@ -64,6 +64,14 @@ nav:
           - Tagged union storage: types-and-encoding/nexus-bits/04-tagged-union-storage.md
           - Error types and diagnostics: types-and-encoding/nexus-bits/05-error-types-and-diagnostics.md
           - Runtime bit fields and flags: types-and-encoding/nexus-bits/06-runtime-bitfields-and-flags.md
+      - nexus-id:
+          - Overview: types-and-encoding/nexus-id/README.md
+          - Snowflake generation: types-and-encoding/nexus-id/01-snowflake-generation.md
+          - Packed IDs and lookup keys: types-and-encoding/nexus-id/02-packed-ids-and-lookup-keys.md
+          - UUID generation and representation: types-and-encoding/nexus-id/03-uuid-generation-and-representation.md
+          - ULID and TypeID: types-and-encoding/nexus-id/04-ulid-and-typeid.md
+          - Numeric text codecs: types-and-encoding/nexus-id/05-numeric-text-codecs.md
+          - Optional interoperability: types-and-encoding/nexus-id/06-optional-interoperability.md
   - "Storage & Allocation":
       - Overview: storage-and-allocation/index.md
   - "Collections":

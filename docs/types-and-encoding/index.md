@@ -10,6 +10,11 @@ Bit packing, ASCII strings, identifiers, and fixed-point decimals.
 - [nexus-decimal](https://github.com/mbellary/nexus/tree/main/nexus-decimal)
 - [nexus-id](https://github.com/mbellary/nexus/tree/main/nexus-id)
 
+## Crate overviews
+
+- [nexus-id overview](nexus-id/README.md)
+
 ## Specifications
 
 - [nexus-bits capability specifications](nexus-bits/README.md)
+- [nexus-id capability specifications](nexus-id/README.md#capabilities-and-contracts)
